@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Syntaxology — Weinberg Mass Hierarchy Lab</title>
+
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script>
+    // Must come before MathJax loads
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async
+          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body{
+      font-family: 'Georgia', serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: #e8e8e8;
+      line-height: 1.6;
+      padding: 20px;
+    }
+    .container{ max-width: 1500px; margin: 0 auto; }
+    header{
+      text-align:center;
+      padding: 34px 20px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 15px;
+      margin-bottom: 18px;
+    }
+    h1{ font-size: 2.25em; color:#ffd700; margin-bottom: 6px; }
+    .subtitle{ font-size: 1.08em; color:#a8dadc; font-style: italic; }
+
+    /* Tabs */
+    .tabs{
+      display:flex;
+      flex-wrap:wrap;
+      gap: 10px;
+      margin: 0 0 18px;
+    }
+    .tabbtn{
+      background: rgba(255,255,255,0.10);
+      color:#e8e8e8;
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor:pointer;
+      font-weight: 700;
+    }
+    .tabbtn.active{
+      background:#ffd700;
+      color:#1a1a2e;
+      border-color:#ffd700;
+    }
+    .tab-content{ display:none; }
+    .tab-content.active{ display:block; }
+
+    .section{
+      background: rgba(255,255,255,0.05);
+      padding: 26px;
+      border-radius: 15px;
+      margin-bottom: 22px;
+    }
+    h2{ color:#ffd700; margin-bottom: 14px; }
+    h3{ color:#a8dadc; margin: 18px 0 12px; }
+    h4{ color:#a8dadc; margin: 10px 0 10px; }
+    .highlight{ color:#ffd700; font-weight:bold; }
+    .result-box{
+      background: rgba(255,215,0,0.10);
+      padding: 18px;
+      margin: 16px 0;
+      border-radius: 10px;
+      border: 2px solid #ffd700;
+    }
+    .step-card{
+      background: rgba(0,0,0,0.42);
+      padding: 18px;
+      margin: 14px 0;
+      border-radius: 10px;
+      border-left: 4px solid #ffd700;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    .card{
+      background: rgba(0,0,0,0.30);
+      padding: 18px;
+      border-radius: 10px;
+      border: 1px solid rgba(168,218,220,0.25);
+    }
+    button{
+      background:#ffd700;
+      color:#1a1a2e;
+      padding: 11px 18px;
+      border:none;
+      border-radius: 8px;
+      cursor:pointer;
+      font-size: 1em;
+      font-weight:bold;
+      margin: 10px 8px 10px 0;
+      transition: transform .08s ease;
+    }
+    button:hover{ background:#ffed4e; transform: translateY(-1px); }
+    button.secondary{ background: rgba(168,218,220,0.9); color:#0e1a2b; }
+    button.ghost{ background: rgba(255,255,255,0.10); color:#e8e8e8; border:1px solid rgba(255,255,255,0.20); }
+    .controls{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    input[type="range"]{ width: 240px; }
+    .chip{
+      display:inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(0,0,0,0.25);
+      color:#a8dadc;
+      font-weight:700;
+      font-size: .95em;
+    }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    table{ width:100%; border-collapse: collapse; margin: 14px 0; }
+    th, td{ padding: 10px 10px; text-align:left; border-bottom: 1px solid rgba(255,255,255,0.10); }
+    th{ background: rgba(255,215,0,0.18); color:#ffd700; font-weight:bold; }
+    canvas{
+      width:100%;
+      height:auto;
+      border-radius: 10px;
+      background: rgba(0,0,0,0.28);
+      margin: 14px 0 0;
+      border: 1px solid rgba(168,218,220,0.25);
+    }
+    .warning{
+      background: rgba(255,107,107,0.10);
+      border: 1px solid rgba(255,107,107,0.30);
+      padding: 18px;
+      border-radius: 8px;
+      margin: 18px 0 0;
+    }
+    .side-by-side{
+      display:grid;
+      grid-template-columns: 1.4fr 0.6fr;
+      gap: 16px;
+      align-items:start;
+      margin-top: 14px;
+    }
+    @media (max-width: 1100px){
+      .side-by-side{ grid-template-columns: 1fr; }
+    }
+    .small{ color:#bfc8ff; font-size: .98em; }
+    .hr{ height:1px; background: rgba(255,255,255,0.10); margin: 18px 0; }
+  .controls.tight{ gap: 10px; }
+.controls.tight button{ padding: 10px 14px; margin: 6px 6px 6px 0; }
+
+  
+    .slider-row{ width:100%; display:flex; align-items:center; gap:12px; margin-top:10px; }
+    .slider-row input[type="range"]{ width: 100%; max-width:none; }
+    
+  </style>
+</head>
+
+<body>
+<div class="container">
+  <header>
+    <h1>Weinberg’s Dial: Mass Hierarchy from an Underdetermined System</h1>
+    <p class="subtitle">Gaussian elimination reveals the free parameter; geometric means place you on the log-mass axis.</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tabbtn active" data-tab="weinberg" onclick="openTab('weinberg', event)">Weinberg</button>
+    <button class="tabbtn" data-tab="notes" onclick="openTab('notes', event)">Teacher Notes</button>
+  </div>
+
+  <!-- Tab 4: Weinberg (your structure, merged) -->
+  <div id="weinberg" class="tab-content active">
+    <div class="section">
+      <h2>Mass Scale Hierarchy</h2>
+
+      <h3>The Setup: Dimensional Analysis as Linear Algebra</h3>
+      <p>We have four fundamental constants: $c, h, G, H$ (speed of light, Planck's constant, gravitational constant, Hubble parameter).</p>
+      <p>We want to build a mass: $m \sim c^\alpha h^\beta H^\gamma G^\delta$.</p>
+      <p>The units must work out to $[M^1L^0T^0]$ (kilograms).</p>
+
+      <div class="step-card">
+        <h4>Step 1: Unit equations</h4>
+        <p>$$[c]=[L^1T^{-1}],\quad [h]=[M^1L^2T^{-1}],\quad [G]=[M^{-1}L^3T^{-2}],\quad [H]=[T^{-1}]$$</p>
+        <p>For $m=c^\alpha h^\beta H^\gamma G^\delta$ to have units $[M^1L^0T^0]$:</p>
+        <p>$$\begin{aligned}
+          \text{Mass: }&\beta-\delta=1\\
+          \text{Length: }&\alpha+2\beta+3\delta=0\\
+          \text{Time: }&-\alpha-\beta-2\delta-\gamma=0
+        \end{aligned}$$</p>
+      </div>
+
+      <div class="step-card">
+        <h4>Step 2: Matrix Form (Augmented)</h4>
+        <p>$$\left[\begin{array}{cccc|c}
+        0 & 1 & 0 & -1 & 1\\
+        1 & 2 & 0 & 3 & 0\\
+        -1 & -1 & -1 & -2 & 0
+        \end{array}\right]$$</p>
+        <p><strong>Key insight:</strong> 3 equations, 4 unknowns → <span class="highlight">1 free parameter</span> → <span class="highlight">infinite solutions</span>.</p>
+      </div>
+
+      <button onclick="solveGaussianStepByStep()">Walk Through Gaussian Elimination</button>
+      <div id="gaussian-steps"></div>
+
+      <h3>The Four Fundamental Seeds</h3>
+      <p>By choosing different values for the free parameter $s$, we get different mass scales.</p>
+
+      <div class="grid">
+        <div class="card">
+          <h4>m₁: Hubble Mass</h4>
+          <p style="text-align:center;">$$\frac{c^3}{GH} \approx 1.8\times 10^{53}\;\\\text{kg}$$</p>
+          <p style="font-size:0.9em;">The mass within our observable universe (order of magnitude).</p>
+        </div>
+        <div class="card">
+          <h4>m₂: Graviton Scale</h4>
+          <p style="text-align:center;">$$\frac{hH}{c^2} \approx 1.6\times 10^{-68}\;\\\text{kg}$$</p>
+          <p style="font-size:0.9em;">Quantum gravity at cosmological scales (order of magnitude).</p>
+        </div>
+        <div class="card">
+          <h4>m₃: Intermediate</h4>
+          <p style="text-align:center;">$$\left(\frac{h^3H}{G^2}\right)^{1/5} \approx 4.3\times 10^{-20}\;\\\text{kg}$$</p>
+          <p style="font-size:0.9em;">A mathematical curiosity (example intermediate power choice).</p>
+        </div>
+        <div class="card">
+          <h4>m₄: Planck Mass</h4>
+          <p style="text-align:center;">$$\sqrt{\frac{hc}{G}} \approx 2.2\times 10^{-8}\;\\\text{kg}$$</p>
+          <p style="font-size:0.9em;">Where quantum meets gravity (no $H$).</p>
+        </div>
+      </div>
+
+      <div class="result-box">
+        <h3>The Hierarchy Problem</h3>
+        <p>These scales span roughly <span class="highlight">10^{121}</span>:</p>
+        <p>$$\frac{m_1}{m_2} \sim 10^{121}$$</p>
+        <p>Why do particle masses (e.g. electron $\sim 10^{-30}$ kg) sit where they do in this vast range?</p>
+      </div>
+
+      <h3>Geometric Means: Weinberg's “Dial”</h3>
+      <p class="small">On a log scale, geometric means are midpoints: $\log m_{GM}=\tfrac12(\log m_a+\log m_b)$.</p>
+      <button onclick="calculateGeometricMeans()">Calculate Intermediate Scales</button>
+      <div id="geometric-means"></div>
+
+      <div class="side-by-side">
+        <div class="main-vis">
+          <canvas id="massScaleCanvas"></canvas>
+        </div>
+        <div class="side-panel">
+          <div class="warning">
+            <strong>The Danger:</strong> Without principles, this is just syntaxology.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="notes" class="tab-content">
+    <div class="section">
+      <h2>Teacher Notes</h2>
+      <div class="step-card">
+        <h4>What students should notice</h4>
+        <ul style="margin-left:18px;">
+          <li><b>Why</b> a free parameter appears (underdetermined linear system).</li>
+          <li>Choosing a power is a <b>model choice</b>, not a calculation.</li>
+          <li>Geometric means are <b>log midpoints</b> — hierarchy becomes geometry.</li>
+        </ul>
+      </div>
+      <div class="step-card">
+        <h4>Suggested flow (10–15 mins)</h4>
+        <ol style="margin-left:18px;">
+          <li>Do the elimination steps until the “free column” is obvious.</li>
+          <li>Define $s$ as the free parameter and show $m(s)$.</li>
+          <li>Snap to $s\in\{0,-\tfrac12,-\tfrac13,-1\}$ and compare positions.</li>
+          <li>Use geometric means to “dial” into particle-ish scales.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ---------- Tabs ----------
+  function openTab(id, event){
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tabbtn').forEach(el => el.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if(event && event.target) event.target.classList.add('active');
+    if (window.MathJax) MathJax.typesetPromise();
+    // redraw canvas when returning to Weinberg tab
+    if (id === 'weinberg') setTimeout(() => drawMassScale(currentS), 30);
+  }
+
+  // ---------- Constants (SI) ----------
+  const C = 2.99792458e8;
+  const h = 6.62607015e-34;
+  const G = 6.67430e-11;
+  const H0 = 2.2e-18; // typical Hubble parameter in s^-1
+
+  function log10(x){ return Math.log(x) / Math.LN10; }
+
+  // ---------- Family from RREF ----------
+  // Use the same parameterization as your narrative: free parameter s.
+  // (This parameterization matches the four “snap” choices used below.)
+  function exponents(s){
+    // Solving the unit equations gives (free parameter s = δ):
+    // α = -2 - 5s,  β = 1 + s,  γ = 1 + 2s,  δ = s
+    return { alpha: -2 - 5*s, beta: 1 + s, gamma: 1 + 2*s, delta: s };
+  }
+  function massFromS(s){
+    const e = exponents(s);
+    return Math.pow(C, e.alpha) * Math.pow(h, e.beta) * Math.pow(H0, e.gamma) * Math.pow(G, e.delta);
+  }
+
+  // ---------- Named scales ----------
+  function mHubble(){ return Math.pow(C,3) / (G*H0); }
+  function mGraviton(){ return (h*H0) / (C*C); }
+  function mPlanck(){ return Math.sqrt((h*C)/G); }
+  function mWeinberg(){ return Math.pow((h*h*H0)/(G*C), 1/3); }
+
+  // ---------- Step-by-step elimination content ----------
+  // IMPORTANT: use single-backslash LaTeX in the final HTML. In JS strings: \alpha → lpha in output.
+  const gaussSteps = [
+    {
+      text: String.raw`Start with the augmented matrix.`,
+      mat: String.raw`$$\left[\begin{array}{cccc|c}
+0 & 1 & 0 & -1 & 1\\
+1 & 2 & 0 & 3 & 0\\
+-1 & -1 & -1 & -2 & 0
+\end{array}\right]$$`
+    },
+    {
+      text: String.raw`Swap Row 1 and Row 2 to pivot on the $\alpha$ column.`,
+      mat: String.raw`$$\left[\begin{array}{cccc|c}
+1 & 2 & 0 & 3 & 0\\
+0 & 1 & 0 & -1 & 1\\
+-1 & -1 & -1 & -2 & 0
+\end{array}\right]$$`
+    },
+    {
+      text: String.raw`Eliminate $\alpha$ from Row 3: $R_3 \leftarrow R_3 + R_1$.`,
+      mat: String.raw`$$\left[\begin{array}{cccc|c}
+1 & 2 & 0 & 3 & 0\\
+0 & 1 & 0 & -1 & 1\\
+0 & 1 & -1 & 1 & 0
+\end{array}\right]$$`
+    },
+    {
+      text: String.raw`Use Row 2 as pivot in $\beta$, eliminate $\beta$ from Row 3: $R_3 \leftarrow R_3 - R_2$.`,
+      mat: String.raw`$$\left[\begin{array}{cccc|c}
+1 & 2 & 0 & 3 & 0\\
+0 & 1 & 0 & -1 & 1\\
+0 & 0 & -1 & 2 & -1
+\end{array}\right]$$`
+    },
+    {
+      text: String.raw`Read Row 3: $-\gamma + 2\delta = -1$ so $\gamma = 1 + 2\delta$.`,
+      mat: String.raw`$$-\gamma + 2\delta = -1 \quad\Rightarrow\quad \gamma = 1 + 2\delta$$`
+    },
+    {
+      text: String.raw`Row 2 says $\beta - \delta = 1$ so $\beta = 1 + \delta$. Row 1 gives $\alpha$ after substituting $\beta$.`,
+      mat: String.raw`$$\beta = 1 + \delta,\qquad \alpha + 2\beta + 3\delta = 0$$`
+    },
+    {
+      text: String.raw`Let the free choice be $s=\delta$. Then`,
+      mat: String.raw`$$\boxed{\alpha = -2 - 5s,\; \beta = 1 + s,\; \gamma = 1 + 2s,\; \delta = s}$$`
+    }
+  ];
+  let gStepIndex = 0;
+  let currentS = -1/3;
+
+  function renderGaussStep(){
+    const step = gaussSteps[gStepIndex];
+    document.getElementById('gStepN').textContent = String(gStepIndex + 1);
+    document.getElementById('gStepMax').textContent = String(gaussSteps.length);
+    document.getElementById('gStepText').innerHTML = step.text;
+    document.getElementById('gStepMat').innerHTML = step.mat;
+    if (window.MathJax) MathJax.typesetPromise();
+  }
+  function gNext(){ gStepIndex = Math.min(gaussSteps.length-1, gStepIndex+1); renderGaussStep(); }
+  function gPrev(){ gStepIndex = Math.max(0, gStepIndex-1); renderGaussStep(); }
+
+  function solveGaussianStepByStep(){
+    document.getElementById('gaussian-steps').innerHTML = `
+      <div class="step-card">
+        <h4>Walkthrough (step-by-step)</h4>
+        <div class="controls tight">
+          <button class="ghost" onclick="gPrev()">◀ Prev</button>
+          <button onclick="gNext()">Next ▶</button>
+          <span class="chip">Step <span id="gStepN">1</span> / <span id="gStepMax">${gaussSteps.length}</span></span>
+        </div>
+        <div class="hr"></div>
+        <div id="gStepText" class="small"></div>
+        <div id="gStepMat" class="mono" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="step-card">
+        <h4>Choose the power (underdetermined → determined)</h4>
+        
+        <div class="controls tight">
+          <label class="chip">s = <span id="sVal">${currentS.toFixed(3)}</span></label>
+          <button class="secondary" onclick="snapS(-1)">Snap: s = −1 (Hubble mass)</button>
+          <button class="secondary" onclick="snapS(0)">Snap: s = 0 ($hH/c^2$)</button>
+          <button class="secondary" onclick="snapS(-0.5)">Snap: s = −1/2 (Planck)</button>
+          <button class="secondary" onclick="snapS(-0.3333333333)">Snap: s = −1/3 (Weinberg)</button>
+        </div>
+        <div class="slider-row">
+          <span class="chip">−1</span>
+          <input id="sSlider" type="range" min="-1" max="1" step="0.001" value="${currentS}" oninput="updateFamilyFromSlider()" />
+          <span class="chip">+1</span>
+        </div>
+        <div id="familyOut" class="result-box"></div>
+
+      </div>
+    `;
+    gStepIndex = 0;
+    renderGaussStep();
+    updateFamily(currentS);
+  }
+
+  function updateFamilyFromSlider(){
+    const s = parseFloat(document.getElementById('sSlider').value);
+    currentS = s;
+    document.getElementById('sVal').textContent = s.toFixed(3);
+    updateFamily(s);
+  }
+  function snapS(s){
+    currentS = s;
+    const slider = document.getElementById('sSlider');
+    if (slider) slider.value = String(s);
+    const sVal = document.getElementById('sVal');
+    if (sVal) sVal.textContent = s.toFixed(3);
+    updateFamily(s);
+  }
+
+  function updateFamily(s){
+    const e = exponents(s);
+    const m = massFromS(s);
+    const lg = log10(m);
+
+    // Use String.raw so TeX backslashes survive JS (prevents \t -> tab, \b -> backspace).
+    const html = String.raw`
+      <p class="small"><span class="chip">s = ${s.toFixed(3)}</span></p>
+      <div class="hr"></div>
+      <p><b>Exponents</b>:</p>
+      <p>$$\alpha=${e.alpha.toFixed(3)},\quad \beta=${e.beta.toFixed(3)},\quad \gamma=${e.gamma.toFixed(3)},\quad \delta=${e.delta.toFixed(3)}$$</p>
+      <p><b>Mass scale</b>:</p>
+      <p>$$m(s)=c^{\alpha}h^{\beta}H^{\gamma}G^{\delta}\approx ${m.toExponential(3)}\;\text{kg}$$</p>
+      <p>$$\log_{10}(m/\text{kg})\approx ${lg.toFixed(2)}$$</p>
+    `;
+
+    const out = document.getElementById('familyOut');
+    if (out) out.innerHTML = html;
+
+    drawMassScale(s);
+    if (window.MathJax) MathJax.typesetPromise();
+  }
+
+  // ---------- Geometric means ----------
+  function calculateGeometricMeans(){
+  const html = String.raw`
+    <div class="result-box">
+      <h3>Intermediate scales (geometric means)</h3>
+      <table>
+        <tr>
+          <th>Combination</th>
+          <th>$\log_{10}(\mathrm{kg})$</th>
+          <th>kg</th>
+          <th>Interpretation</th>
+        </tr>
+
+        <tr>
+          <td>$$\sqrt{m_2 m_4}$$</td>
+          <td>-37.53</td>
+          <td>$2.975\times10^{-38}$</td>
+          <td>midpoint between graviton and Planck</td>
+        </tr>
+
+        <tr>
+          <td>$$\sqrt{m_2 m_W}$$</td>
+          <td>-47.61</td>
+          <td>$2.430\times10^{-48}$</td>
+          <td>midpoint between graviton and Weinberg</td>
+        </tr>
+
+        <tr>
+          <td>$$\sqrt{m_W m_4}$$</td>
+          <td>-17.35</td>
+          <td$>4.457\times10^{-18}$</td>
+          <td>midpoint between Weinberg and Planck</td>
+        </tr>
+
+        <tr>
+          <td>$$\sqrt[3]{m_2 m_W m_4}$$</td>
+          <td>-34.16</td>
+          <td>$6.855\times10^{-35}$</td>
+          <td>three-point geometric mean</td>
+        </tr>
+
+        <tr>
+          <td>$$\sqrt{m_2 m_1}$$</td>
+          <td>-7.26</td>
+          <td>$5.456\times10^{-8}$</td>
+          <td>midpoint between graviton and Hubble</td>
+        </tr>
+      </table>
+    </div>
+  `;
+
+  document.getElementById("geometric-means").innerHTML = html;
+  if (window.MathJax) MathJax.typesetPromise();
+}
+
+
+  // ---------- Plot ----------
+  function drawMassScale(sCurrent){
+    const canvas = document.getElementById("massScaleCanvas");
+    if (!canvas) return;
+
+    const W = 1100, Hh = 520;
+    canvas.width = W;
+    canvas.height = Hh;
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#11162a";
+    ctx.fillRect(0,0,W,Hh);
+
+    const left = 100, right = W - 60, top = 40, bottom = Hh - 50;
+    const plotH = bottom - top;
+
+    const logMin = -70, logMax = 55;
+    function yFromLog(lg){
+      const t = (lg - logMin) / (logMax - logMin);
+      return bottom - t * plotH;
+    }
+
+    // axis
+    ctx.strokeStyle = "rgba(168,218,220,0.8)";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(left, top); ctx.lineTo(left, bottom); ctx.stroke();
+
+    // label
+    ctx.save();
+    ctx.translate(35, (top+bottom)/2);
+    ctx.rotate(-Math.PI/2);
+    ctx.fillStyle = "rgba(168,218,220,0.95)";
+    ctx.font = "bold 18px Georgia";
+    ctx.fillText("log₁₀(mass / kg)", 0, 0);
+    ctx.restore();
+
+    // ticks
+    ctx.fillStyle = "rgba(168,218,220,0.85)";
+    ctx.font = "14px Georgia";
+    for (let tick = -60; tick <= 50; tick += 10){
+      const y = yFromLog(tick);
+      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
+      ctx.fillText(String(tick), left - 44, y + 5);
+    }
+
+    const seeds = [
+      {name:"m₂ = hH/c²", lg: log10(mGraviton()), color:"#ffd700"},
+      {name:"m_W (Weinberg)", lg: log10(mWeinberg()), color:"#a8dadc"},
+      {name:"m₄ = Planck", lg: log10(mPlanck()), color:"#ffd700"},
+      {name:"m₁ = c³/(GH)", lg: log10(mHubble()), color:"#ffd700"},
+    ];
+
+    // seed lines + labels
+    seeds.forEach((s)=>{
+      const y = yFromLog(s.lg);
+
+      ctx.strokeStyle = "rgba(255,215,0,0.55)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
+
+      ctx.fillStyle = s.color;
+      ctx.beginPath(); ctx.arc(left+30, y, 7.5, 0, 2*Math.PI); ctx.fill();
+
+      ctx.fillStyle = "#e8e8e8";
+      ctx.font = "bold 16px Georgia";
+      ctx.fillText(s.name, left+46, y+6);
+
+      ctx.fillStyle = "rgba(185,194,255,0.9)";
+      ctx.font = "14px Georgia";
+      ctx.fillText(`log = ${s.lg.toFixed(2)}`, right-160, y+6);
+    });
+
+    // hierarchy span marker
+    const yMin = yFromLog(log10(mGraviton()));
+    const yMax = yFromLog(log10(mHubble()));
+    ctx.strokeStyle = "rgba(255,107,107,0.75)";
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(left-24, yMin); ctx.lineTo(left-24, yMax); ctx.stroke();
+    ctx.save();
+    ctx.translate(left-42, (yMin+yMax)/2);
+    ctx.rotate(-Math.PI/2);
+    ctx.fillStyle = "rgba(255,107,107,0.90)";
+    ctx.font = "bold 18px Georgia";
+    ctx.fillText("span ~ 10^121", 0, 0);
+    ctx.restore();
+
+    // current m(s)
+    const mS = massFromS(sCurrent);
+    const lgS = log10(mS);
+    const yS = yFromLog(lgS);
+
+    ctx.strokeStyle = "rgba(168,218,220,0.65)";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([8,6]);
+    ctx.beginPath(); ctx.moveTo(left, yS); ctx.lineTo(right, yS); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "#a8dadc";
+    ctx.beginPath(); ctx.arc(right-22, yS, 8, 0, 2*Math.PI); ctx.fill();
+
+    ctx.fillStyle = "#e8e8e8";
+    ctx.font = "bold 15px Georgia";
+    ctx.textAlign = "right";
+    ctx.fillText(`your choice: s=${sCurrent.toFixed(3)} (log=${lgS.toFixed(2)})`, right, yS - 12);
+    ctx.textAlign = "left";
+  }
+
+  // Init
+  setTimeout(()=>{
+    // prepare the plot even before clicking the gaussian button
+    drawMassScale(currentS);
+    if (window.MathJax) MathJax.typesetPromise();
+  }, 200);
+</script>
+</body>
+</html>
+
